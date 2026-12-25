@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OMOGGLE — Mog Battle System</title>
+  <meta name="description" content="Two faces. One camera. One mogger. A local-only 1v1 face battle with PSL-style subgrades and an Elo ladder." />
+  <meta name="theme-color" content="#0a0f0c" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%230a0f0c'/%3E%3Cpath d='M12 16h14v32H12z' fill='%23c8ff3d'/%3E%3Cpath d='M32 16h20v8H40v6h10v8H40v10H32z' fill='%23f4efe3'/%3E%3C/svg%3E" />
+  <link rel="preload" href="./assets/fonts/big-shoulders-display-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="./assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="./assets/fonts/dm-mono-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the arena</a>
+
+  <svg class="icon-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-sound-on" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
+    <symbol id="i-sound-off" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="m16 9 5 6m0-6-5 6"/></symbol>
+    <symbol id="i-mirror" viewBox="0 0 24 24"><path d="M12 3v18"/><path d="m8 7-4 5 4 5"/><path d="m16 7 4 5-4 5"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h13l-3-3"/><path d="M20 16H7l3 3"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15"/><path d="m14 6 6 6-6 6"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.6 3 8 7 10 4-2 7-5.4 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H4v2a4 4 0 0 0 4 4M16 6h4v2a4 4 0 0 1-4 4"/><path d="M12 13v4M8 21h8M9 21v-2h6v2"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 9v5M12 17.2v.2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12.5 5 5L20 6.5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><path d="M8 8h12v12H8z"/><path d="M16 8V4H4v12h4"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 4v6h6"/><path d="M5.5 9a8 8 0 1 1-1 7"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><path d="M6 10h12v10H6z"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 5 14h6l-1 8 9-13h-6l1-7Z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
+
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#arena" aria-label="OMOGGLE home">
+      <span class="brand-word">OMOGGLE</span>
+      <span class="brand-tag">MOG BATTLE SYSTEM</span>
+    </a>
+    <nav class="tabs" aria-label="Primary">
+      <button class="tab is-active" data-view="arena" aria-current="page"><span class="tab-num">01</span> Arena</button>
+      <button class="tab" data-view="ladder"><span class="tab-num">02</span> Ladder</button>
+      <button class="tab" data-view="ledger"><span class="tab-num">03</span> Ledger</button>
+    </nav>
+    <div class="top-actions">
+      <span class="local-pill" title="All processing happens in this browser"><span class="led"></span> LOCAL ONLY</span>
+      <button class="icon-btn" id="soundBtn" type="button" aria-label="Enable sound" aria-pressed="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-sound-off"></use></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ARENA --------------------------------------------------------- -->
+    <section class="view view-arena" id="view-arena" data-mode="duo" aria-labelledby="arenaTitle">
+      <div class="arena-head">
+        <h1 id="arenaTitle">
+          <span class="line">Two faces. One camera.</span>
+          <span class="line">One of you gets <em>mogged.</em></span>
+        </h1>
+        <div class="head-meta" aria-label="Battle format">
+          <div class="meta-block"><span>Format</span><b>1 CAM · 2 SUBJECTS</b></div>
+          <div class="meta-block"><span>Model</span><b>PSL 1–10 · 4 SUBGRADES</b></div>
+          <div class="meta-block"><span>Ladder</span><b>MOLECULE → ADAM</b></div>
+        </div>
+      </div>
+
+      <div class="mode-row">
+        <div class="mode-toggle" role="group" aria-label="Arena mode">
+          <button class="mode-btn is-active" id="modeDuoBtn" type="button" aria-pressed="true">Duo battle</button>
+          <button class="mode-btn" id="modeSoloBtn" type="button" aria-pressed="false">Solo score</button>
+        </div>
+        <p class="mode-hint" id="modeHint">Two faces in one frame. One of you gets mogged.</p>
+      </div>
+
+      <div class="arena-grid">
+        <section class="feed-panel" aria-labelledby="feedLabel">
+          <header class="panel-label">
+            <span id="feedLabel">SUBMISSION <b id="submissionNo">001</b></span>
+            <span class="panel-status"><span class="led" id="feedLed"></span><span id="feedStatus">NO FEED</span></span>
+          </header>
+
+          <div class="feed-frame" id="feedFrame" data-state="idle">
+            <video id="camera" class="camera" playsinline muted aria-hidden="true"></video>
+            <canvas id="stageCanvas" class="stage-canvas" aria-label="Live camera feed with face tracking"></canvas>
+
+            <div class="feed-idle" id="feedIdle">
+              <div class="reticle" aria-hidden="true">
+                <svg viewBox="0 0 520 210" fill="none">
+                  <path d="M28 62V28h34M458 28h34v34M28 148v34h34M492 148v34h-34" stroke="currentColor" stroke-width="2"/>
+                  <path d="M118 118c0-31 19-52 49-52s49 21 49 52-19 52-49 52-49-21-49-52Z" stroke="currentColor" stroke-width="1.4" stroke-dasharray="5 6"/>
+                  <path d="M304 118c0-31 19-52 49-52s49 21 49 52-19 52-49 52-49-21-49-52Z" stroke="currentColor" stroke-width="1.4" stroke-dasharray="5 6"/>
+                  <path d="M230 66v104M256 44v148M282 66v104" stroke="currentColor" stroke-width="1" stroke-dasharray="3 7"/>
+                  <circle cx="260" cy="118" r="3" fill="currentColor"/>
+                </svg>
+              </div>
+              <p class="idle-kicker">CAMERA OFFLINE</p>
+              <p class="idle-copy">Stand shoulder to shoulder. One feed, two subjects, one verdict.</p>
+              <div class="idle-actions">
+                <button class="btn btn-primary" id="idleArmBtn" type="button">Arm the camera <svg class="icon" aria-hidden="true"><use href="#i-camera"></use></svg></button>
+                <button class="btn btn-ghost" id="idleDemoBtn" type="button">Use demo frame</button>
+              </div>
+              <p class="idle-note">Frames are scored on this device. Nothing is uploaded or stored.</p>
+            </div>
+
+            <div class="feed-loading" id="feedLoading" hidden>
+              <span class="loader-mark" aria-hidden="true"></span>
+              <p id="loadingText" role="status">LOADING VISION RUNTIME</p>
+              <span class="loading-sub">MEDIAPIPE · ON-DEVICE</span>
+            </div>
+
+            <div class="countdown" id="countdown" hidden aria-live="assertive">
+              <span class="count-label">HOLD THE FRAME</span>
+              <span class="count-num" id="countNum">3</span>
+              <span class="count-sub" id="countSub">BOTH FACES · EYES UP</span>
+            </div>
+
+            <div class="scan-hud" id="scanHud" hidden>
+              <div class="scan-top">
+                <span><span class="led is-live"></span> SCANNING</span>
+                <span id="scanPercent">000%</span>
+              </div>
+              <div class="scan-bar" id="scanBar" role="progressbar" aria-label="Scan progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+              <div class="scan-bottom">
+                <span id="scanNote">KEEP STILL · HOLD THE FRAME</span>
+                <span id="scanSamples">0 / 0 SAMPLES</span>
+              </div>
+            </div>
+
+            <div class="feed-badge" id="feedBadge">OFFLINE</div>
+            <span class="corner tl" aria-hidden="true"></span>
+            <span class="corner tr" aria-hidden="true"></span>
+            <span class="corner bl" aria-hidden="true"></span>
+            <span class="corner br" aria-hidden="true"></span>
+          </div>
+
+          <div class="feed-tools">
+            <button class="tool-btn" id="mirrorBtn" type="button" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-mirror"></use></svg> Mirror</button>
+            <button class="tool-btn" id="gridBtn" type="button" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg> Grid</button>
+            <button class="tool-btn" id="feedDemoBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#i-bolt"></use></svg> Demo</button>
+            <span class="feed-hint" id="feedHint">Face the camera · stand shoulder to shoulder</span>
+          </div>
+        </section>
+
+        <aside class="sheet-panel" aria-labelledby="sheetLabel">
+          <header class="panel-label panel-label-dark">
+            <span id="sheetLabel">GRADE SHEET</span>
+            <span>PSL / 10</span>
+          </header>
+
+          <div class="fighters">
+            <div class="fighter" data-slot="a">
+              <div class="fighter-top">
+                <span class="fighter-code" id="codeA">P1</span>
+                <label class="sr-only" for="nameA">Player 1 name</label>
+                <input class="fighter-name" id="nameA" maxlength="18" autocomplete="off" spellcheck="false" value="PLAYER A" />
+                <span class="tier-chip" id="tierA">LTN</span>
+              </div>
+              <div class="fighter-stats">
+                <span><b id="eloA">1000</b> ELO</span>
+                <span><b id="recordA">0–0–0</b> REC</span>
+                <span><b id="streakA">0</b> STREAK</span>
+              </div>
+              <div class="fighter-state"><span class="led" id="ledA"></span><span id="stateA">STANDBY</span></div>
+            </div>
+
+            <div class="vs-roundel" aria-hidden="true">VS</div>
+
+            <div class="fighter" data-slot="b">
+              <div class="fighter-top">
+                <span class="fighter-code">P2</span>
+                <label class="sr-only" for="nameB">Player 2 name</label>
+                <input class="fighter-name" id="nameB" maxlength="18" autocomplete="off" spellcheck="false" value="PLAYER B" />
+                <span class="tier-chip" id="tierB">LTN</span>
+              </div>
+              <div class="fighter-stats">
+                <span><b id="eloB">1000</b> ELO</span>
+                <span><b id="recordB">0–0–0</b> REC</span>
+                <span><b id="streakB">0</b> STREAK</span>
+              </div>
+              <div class="fighter-state"><span class="led" id="ledB"></span><span id="stateB">STANDBY</span></div>
+            </div>
+          </div>
+
+          <div class="fairness" id="fairness" data-state="idle" role="status" aria-live="polite">
+            <svg class="fair-icon" aria-hidden="true"><use href="#i-camera"></use></svg>
+            <div class="fair-copy">
+              <strong id="fairTitle">AWAITING FEED</strong>
+              <span id="fairNote">Arm the camera to begin the submission.</span>
+            </div>
+            <span class="fair-code" id="fairCode">—</span>
+          </div>
+
+          <button class="btn btn-primary btn-scan" id="primaryBtn" type="button" disabled>
+            <span id="primaryText">Arm camera to scan</span>
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg>
+          </button>
+
+          <div class="sheet-actions">
+            <button class="btn btn-ghost btn-small" id="swapBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#i-swap"></use></svg> Swap names</button>
+            <button class="btn btn-ghost btn-small" id="sheetDemoBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#i-bolt"></use></svg> Demo</button>
+          </div>
+
+          <p class="sheet-note"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg> <span id="sheetNoteText">Both faces are scored on this device. No upload, no recording, no account.</span></p>
+
+          <div class="tier-mini" aria-label="Rank bands">
+            <span class="tier-mini-label">BANDS</span>
+            <div class="tier-mini-track" id="tierMini"></div>
+          </div>
+        </aside>
+      </div>
+
+      <section class="solo-result" id="soloResult" aria-labelledby="soloResultTitle" hidden>
+        <div class="verdict-top solo-top">
+          <span class="solo-kicker" id="soloKicker">CERTIFIED SOLO SCORE</span>
+          <span class="verdict-demo" id="soloDemoBadge" hidden>DEMO RUN · NOT SAVED</span>
+        </div>
+
+        <div class="solo-stage">
+          <article class="slab solo-slab" id="soloSlab">
+            <div class="slab-label">
+              <div class="slab-brand"><span>OMOGGLE</span><em>SOLO CERTIFIED</em></div>
+              <div class="slab-grade"><b id="soloGrade">—</b><span>PSL</span></div>
+              <div class="slab-subgrades" id="soloSubgrades"></div>
+              <div class="slab-serial"><span id="soloSerial">CERT · 0000</span><span id="soloStability">STABLE</span></div>
+            </div>
+            <div class="slab-photo"><img id="soloPhoto" alt="Your submission frame" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='420'%20height='290'%3E%3C/svg%3E" /><span class="photo-grid" aria-hidden="true"></span></div>
+            <div class="slab-foot">
+              <div class="slab-name"><b id="soloName">YOU</b><span id="soloTier">LTN</span></div>
+              <div class="slab-tags"><span id="soloDominant">DOMINANT —</span><span id="soloFlaw">LEAK —</span></div>
+            </div>
+            <div class="slab-stamp" id="soloStamp">MTN</div>
+            <span class="slab-holo" aria-hidden="true"></span>
+          </article>
+
+          <div class="solo-panel">
+            <h2 id="soloResultTitle">Your mog score.</h2>
+            <p class="solo-score-line" id="soloScoreLine">—</p>
+            <p class="solo-verdict" id="soloVerdict"></p>
+            <p class="solo-detail-line" id="soloDetailLine"></p>
+
+            <div class="readout solo-readout">
+              <div class="readout-head">
+                <h3>Subgrades</h3>
+                <span class="solo-readout-note" id="soloReadoutNote">MEDIAN OF 0 FRAMES</span>
+              </div>
+              <div class="metric-rows" id="soloMetricRows"></div>
+              <div class="readout-foot">
+                <span id="soloConfidence">STABILITY —</span>
+                <span>SUBGRADES ON THE PSL CURVE · WEIGHTS SYM 26 · JAW 30 · EYE 22 · HAR 22</span>
+              </div>
+            </div>
+
+            <div class="verdict-actions">
+              <button class="btn btn-primary btn-lg" id="soloRematchBtn" type="button">Score me again <svg class="icon" aria-hidden="true"><use href="#i-bolt"></use></svg></button>
+              <button class="btn btn-ghost" id="soloCopyBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg> Copy result</button>
+            </div>
+
+            <div class="solo-history">
+              <div class="solo-history-head">
+                <span>SOLO HISTORY</span>
+                <span id="soloHistoryStats">NO SAVED SCORES</span>
+              </div>
+              <ol class="solo-history-list" id="soloHistoryList"></ol>
+              <p class="solo-history-empty" id="soloHistoryEmpty">No saved scores yet. Your first solo scan writes the first line.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="arena-foot">
+        <div class="ticker" aria-hidden="true">
+          <div class="ticker-track">
+            <span>PSL 1–10</span><span class="dot"></span><span>SYMMETRY</span><span class="dot"></span><span>JAWLINE</span><span class="dot"></span><span>EYE AREA</span><span class="dot"></span><span>HARMONY</span><span class="dot"></span><span>ELO</span><span class="dot"></span><span>MOLECULE → ADAM</span><span class="dot"></span><span>LOCAL ONLY</span><span class="dot"></span>
+            <span>PSL 1–10</span><span class="dot"></span><span>SYMMETRY</span><span class="dot"></span><span>JAWLINE</span><span class="dot"></span><span>EYE AREA</span><span class="dot"></span><span>HARMONY</span><span class="dot"></span><span>ELO</span><span class="dot"></span><span>MOLECULE → ADAM</span><span class="dot"></span><span>LOCAL ONLY</span><span class="dot"></span>
+          </div>
+        </div>
+        <div class="quick-stats">
+          <span>DUELS <b id="statDuels">0</b></span>
+          <span>TOP GRADE <b id="statTop">—</b></span>
+          <span>LADDER <b id="statLadder">2</b></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- VERDICT ------------------------------------------------------- -->
+    <section class="view view-verdict" id="view-verdict" aria-labelledby="verdictTitle" hidden>
+      <div class="verdict-top">
+        <button class="text-btn" id="backToLab" type="button"><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg> Back to lab</button>
+        <span class="verdict-kicker" id="verdictKicker">CERTIFIED RESULT · SUBMISSION 001</span>
+        <span class="verdict-demo" id="verdictDemo" hidden>DEMO RUN · NOT SAVED</span>
+      </div>
+
+      <div class="verdict-head">
+        <h2 id="verdictTitle">MOGGED.</h2>
+        <p id="verdictSub">P1 takes it by 1.4 PSL.</p>
+      </div>
+
+      <div class="slab-stage">
+        <article class="slab" id="slabA" data-side="a">
+          <div class="slab-label">
+            <div class="slab-brand"><span>OMOGGLE</span><em>CERTIFIED</em></div>
+            <div class="slab-grade"><b id="gradeA">—</b><span>PSL</span></div>
+            <div class="slab-subgrades" id="subgradesA"></div>
+            <div class="slab-serial"><span id="serialA">CERT · 0000</span><span id="stabilityA">STABLE</span></div>
+          </div>
+          <div class="slab-photo"><img id="photoA" alt="Player 1 submission frame" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='420'%20height='290'%3E%3C/svg%3E" /><span class="photo-grid" aria-hidden="true"></span></div>
+          <div class="slab-foot">
+            <div class="slab-name"><b id="slabNameA">PLAYER A</b><span id="slabTierA">LTN</span></div>
+            <div class="slab-elo"><span id="eloBeforeA">1000</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg><b id="eloAfterA">1000</b><em id="deltaA">+0</em></div>
+            <div class="slab-tags"><span id="dominantA">DOMINANT —</span><span id="flawA">LEAK —</span></div>
+          </div>
+          <div class="slab-stamp" id="stampA">MOGGED</div>
+          <span class="slab-holo" aria-hidden="true"></span>
+        </article>
+
+        <div class="delta-ticket" id="deltaTicket">
+          <span>MOGGED BY</span>
+          <b id="deltaValue">0.0</b>
+          <span>PSL</span>
+        </div>
+
+        <article class="slab" id="slabB" data-side="b">
+          <div class="slab-label">
+            <div class="slab-brand"><span>OMOGGLE</span><em>CERTIFIED</em></div>
+            <div class="slab-grade"><b id="gradeB">—</b><span>PSL</span></div>
+            <div class="slab-subgrades" id="subgradesB"></div>
+            <div class="slab-serial"><span id="serialB">CERT · 0000</span><span id="stabilityB">STABLE</span></div>
+          </div>
+          <div class="slab-photo"><img id="photoB" alt="Player 2 submission frame" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='420'%20height='290'%3E%3C/svg%3E" /><span class="photo-grid" aria-hidden="true"></span></div>
+          <div class="slab-foot">
+            <div class="slab-name"><b id="slabNameB">PLAYER B</b><span id="slabTierB">LTN</span></div>
+            <div class="slab-elo"><span id="eloBeforeB">1000</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg><b id="eloAfterB">1000</b><em id="deltaB">+0</em></div>
+            <div class="slab-tags"><span id="dominantB">DOMINANT —</span><span id="flawB">LEAK —</span></div>
+          </div>
+          <div class="slab-stamp" id="stampB">MOGGED</div>
+          <span class="slab-holo" aria-hidden="true"></span>
+        </article>
+      </div>
+
+      <div class="readout">
+        <div class="readout-head">
+          <h3>The readout</h3>
+          <div class="readout-legend"><span class="key a">P1</span><span class="key b">P2</span><span id="readoutNote">MEDIAN OF 36 FRAMES</span></div>
+        </div>
+        <div class="metric-rows" id="metricRows"></div>
+        <div class="readout-foot">
+          <span id="confidenceNote">STABILITY —</span>
+          <span>SUBGRADES ON THE PSL CURVE · WEIGHTS SYM 26 · JAW 30 · EYE 22 · HAR 22</span>
+        </div>
+      </div>
+
+      <div class="verdict-actions">
+        <button class="btn btn-primary btn-lg" id="rematchBtn" type="button">Run it back <svg class="icon" aria-hidden="true"><use href="#i-bolt"></use></svg></button>
+        <button class="btn btn-ghost" id="shareBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg> Copy result</button>
+        <button class="btn btn-ghost" id="verdictLadderBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#i-trophy"></use></svg> Open ladder</button>
+      </div>
+    </section>
+
+    <!-- LADDER -------------------------------------------------------- -->
+    <section class="view view-ladder" id="view-ladder" aria-labelledby="ladderTitle" hidden>
+      <div class="view-head">
+        <div>
+          <h2 id="ladderTitle">The ladder.</h2>
+          <p>Local Elo, kept in this browser. Only the people who have fought here appear.</p>
+        </div>
+        <div class="view-meta">
+          <div><span>PROFILES</span><b id="ladderCount">2</b></div>
+          <div><span>TOP GRADE</span><b id="ladderTopGrade">—</b></div>
+          <div><span>POSITIONAL</span><b id="ladderPositional">LOCKED</b></div>
+        </div>
+      </div>
+
+      <div class="ladder-grid">
+        <aside class="tier-rail" id="tierRail" aria-label="Tier filter"></aside>
+        <div class="ladder-main">
+          <div class="ladder-toolbar">
+            <span id="ladderFilterLabel">ALL FIGHTERS</span>
+            <button class="text-btn danger" id="resetLadderBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"></use></svg> Reset ladder</button>
+          </div>
+          <div class="inline-confirm" id="resetConfirm" hidden>
+            <p><strong>Reset the whole ladder?</strong> Profiles, Elo, streaks, solo scores, and the ledger will be erased. This cannot be undone.</p>
+            <div>
+              <button class="btn btn-ghost btn-small" id="cancelReset" type="button">Cancel</button>
+              <button class="btn btn-danger btn-small" id="confirmReset" type="button">Erase everything</button>
+            </div>
+          </div>
+          <div class="ladder-table" role="table" aria-label="Local Elo ladder">
+            <div class="ladder-row ladder-head" role="row">
+              <span role="columnheader">#</span><span role="columnheader">Fighter</span><span role="columnheader">Tier</span><span role="columnheader">Elo</span><span role="columnheader">Record</span><span role="columnheader">Streak</span><span role="columnheader">Last</span>
+            </div>
+            <div id="ladderList" role="rowgroup"></div>
+          </div>
+          <p class="ladder-note"><svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg> Wins pay more against higher-rated fighters than lower-rated ones, and a wider PSL margin pays a bonus (K = 24). Slayer (top 100) and Adam (top 20) are positional ranks. They only certify when the local ladder is large enough, so invite more fighters onto this browser.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEDGER -------------------------------------------------------- -->
+    <section class="view view-ledger" id="view-ledger" aria-labelledby="ledgerTitle" hidden>
+      <div class="view-head">
+        <div>
+          <h2 id="ledgerTitle">The ledger.</h2>
+          <p>Every certified submission on this browser, newest first. Open a row for the full subgrade breakdown.</p>
+        </div>
+        <div class="view-meta">
+          <div><span>DUELS</span><b id="ledgerCount">0</b></div>
+          <div><span>BIGGEST MOG</span><b id="ledgerBiggest">—</b></div>
+          <div><span>LATEST</span><b id="ledgerLatest">—</b></div>
+        </div>
+      </div>
+
+      <div class="ledger-toolbar">
+        <span>MATCH RECEIPTS</span>
+        <button class="text-btn danger" id="clearLedgerBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"></use></svg> Clear ledger</button>
+      </div>
+      <div class="inline-confirm" id="clearConfirm" hidden>
+        <p><strong>Clear the ledger?</strong> Match receipts will be removed. Elo and profiles stay.</p>
+        <div>
+          <button class="btn btn-ghost btn-small" id="cancelClear" type="button">Cancel</button>
+          <button class="btn btn-danger btn-small" id="confirmClear" type="button">Clear receipts</button>
+        </div>
+      </div>
+      <ol class="ledger-list" id="ledgerList"></ol>
+      <div class="empty-state" id="ledgerEmpty" hidden>
+        <span class="empty-mark" aria-hidden="true">00</span>
+        <h3>No receipts yet.</h3>
+        <p>Run the first duel and the ledger will write itself.</p>
+        <button class="btn btn-primary" id="ledgerCta" type="button">Open the arena <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <p>OMOGGLE is an independent, local-only face-off game. Entertainment only, not a measure of worth, and not affiliated with Omegle.</p>
+    <p>Frames never leave this device. Built with MediaPipe Face Landmarker. Type: Big Shoulders Display, Archivo, DM Mono.</p>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <span class="toast-mark" aria-hidden="true"></span>
+    <span id="toastText"></span>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

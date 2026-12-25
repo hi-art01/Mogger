@@ -1,0 +1,14 @@
+{
+  "name": "omoggle",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "OMOGGLE: two faces, one camera, one verdict. A local 1v1 face battle with PSL-style subgrades and an Elo ladder.",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
